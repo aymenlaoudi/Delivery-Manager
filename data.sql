@@ -49,3 +49,8 @@ SELECT * FROM deliveries;
 UPDATE deliveries
 SET courier_id = 6
 WHERE id = 2;
+
+-- Supprimer une livraison existante (order 04)
+
+DELETE FROM deliveries
+WHERE order_reference = 'Machine à café Moulinex';
