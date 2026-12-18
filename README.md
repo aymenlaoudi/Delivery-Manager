@@ -1,15 +1,10 @@
-# Delivery Service
+# Delivery Manager
 
 ## 1. Contexte du projet
 
-Une entreprise locale de livraison veut une première version de son application de gestion des commandes.
+Delivery Manager est un projet de gestion des livraisons qui permet d'enregistrer les commandes, de les associer aux livreurs et de suivre leur état.
 
-Le client veut surtout une **base de données fiable** pour :
-
-- enregistrer les commandes des clients ;
-- associer chaque commande à un livreur ;
-- suivre les livraisons (en attente / effectuées) ;
-- avoir des statistiques sur l'activité.
+L'objectif est de concevoir une base de données fiable pour organiser les informations et faciliter la gestion des livraisons, avec des données réalistes et des requêtes SQL pour consulter les commandes et analyser l'activité du service.
 
 ---
 
@@ -25,7 +20,7 @@ Le client veut surtout une **base de données fiable** pour :
 ## 3. Structure du projet
 
 ```
-delivery-service/
+Delivery-Manager/
 ├── database.sql              # Création de la base de données et des tables
 ├── data.sql                  # Insertion, modification et suppression des données
 ├── queries.sql               # Requêtes de recherche, filtrage et statistiques
@@ -43,7 +38,7 @@ delivery-service/
 | Fichier | Contenu |
 |---|---|
 | `database.sql` | `CREATE DATABASE`, `CREATE TABLE` (couriers, deliveries) avec toutes les contraintes |
-| `data.sql` | 6+ livreurs, 30+ livraisons, puis un `UPDATE` et un `DELETE` |
+| `data.sql` | `INSERT INTO` 6+ livreurs, 30+ livraisons, puis un `UPDATE` et un `DELETE` |
 | `queries.sql` | Recherche, filtrage, tri, calculs et statistiques |
 | `bonus/requetes_avancees.sql` | Requêtes avancées en plus de ce que le client demande |
 | `erd/erd.png` | Schéma visuel des tables et de leur relation |
@@ -57,12 +52,17 @@ delivery-service/
 
 ### Pourquoi ces choix ?
 
-- **`DECIMAL` pour `amount`** : précis pour l'argent (pas d'erreurs d'arrondi comme `FLOAT`).
+- **`PRIMARY KEY` + `AUTO_INCREMENT`** : chaque ligne a un identifiant unique, généré automatiquement.
 - **`VARCHAR` pour `phone`** : un numéro peut commencer par `0` ou `+212`, ce n'est pas un nombre de calcul.
+- **`UNIQUE` sur `phone`** : deux livreurs ne peuvent pas avoir le même numéro.
 - **`ENUM`** : limite les valeurs permises (`motorcycle`/`car`, `pending`/`delivered`).
-- **`CHECK (amount > 0)`** : empêche un montant nul ou négatif.
+- **`description` en `TEXT` (optionnel)** : texte long, sans `NOT NULL`, car cette information n'est pas toujours nécessaire.
+- **`UNIQUE` sur `order_reference`** : chaque commande a une référence unique, pas de doublon.
+- **`NOT NULL`** : les champs importants (nom, téléphone, montant, statut, date) sont obligatoires.
+- **`DECIMAL` pour `amount`** : précis pour l'argent (pas d'erreurs d'arrondi comme `FLOAT`).
+- **`DATE` pour `delivery_date`** : on stocke seulement la date de la livraison (pas l'heure).
+- **`courier_id NOT NULL`** : une livraison ne peut pas exister sans livreur.
 - **`FOREIGN KEY`** : on ne peut pas créer une livraison pour un livreur qui n'existe pas.
-- **`DEFAULT 'pending'`** : une nouvelle livraison est en attente par défaut.
 
 ---
 
@@ -74,28 +74,32 @@ Création de la base `delivery_service` et des tables `couriers` puis `deliverie
 
 ### Étape 2 — Données (`data.sql`)
 
-- 6+ livreurs, 30+ livraisons ;
-- montants, statuts et dates **variés**, répartis sur **plusieurs mois** ;
-- 1 `UPDATE` (modifier une livraison) et 1 `DELETE` (supprimer une livraison), toujours avec `WHERE`.
+- insertion de 6+ livreurs, 30+ livraisons ;
+- `UPDATE` (modifier une livraison) et `DELETE` (supprimer une livraison), toujours avec `WHERE`.
 
 ### Étape 3 — Recherche et filtrage (`queries.sql`)
 
-- toutes les livraisons ;
-- en attente / effectuées (`WHERE status`) ;
-- montant > 500 DH ;
-- entre deux dates (`BETWEEN`) ;
-- par livreur (`courier_id`) ;
-- description contenant un mot (`LIKE '%mot%'`) ;
-- tri par date ou montant (`ORDER BY`) ;
-- top 5 montants et 10 dernières livraisons (`LIMIT`).
+- J'ai effectué une recherche de toutes les livraisons enregistrées (`SELECT *`).
+- J'ai effectué une recherche des livraisons en attente uniquement (`WHERE status = 'pending'`).
+- J'ai effectué une recherche des livraisons effectuées uniquement (`WHERE status = 'delivered'`).
+- J'ai effectué une recherche des livraisons dont le montant dépasse 500 DH (`WHERE amount > 500`).
+- J'ai effectué une recherche des livraisons effectuées entre deux dates (`WHERE` + `BETWEEN`).
+- J'ai effectué une recherche des livraisons associées à un livreur précis (`WHERE courier_id`).
+- J'ai effectué une recherche des livraisons dont la description contient un mot précis (`LIKE '%capacité%'`).
+- J'ai effectué une recherche des livraisons triées par date ou par montant (`ORDER BY`).
+- J'ai effectué une recherche des 5 livraisons ayant les montants les plus élevés (`ORDER BY amount DESC` + `LIMIT 5`).
+- J'ai effectué une recherche des 10 dernières livraisons enregistrées (`ORDER BY` + `LIMIT 10`).
 
 ### Étape 4 — Statistiques (`queries.sql`)
 
-- montant total, total effectuées, total en attente (`SUM`) ;
-- nombre total de livraisons (`COUNT`) ;
-- montant moyen (`AVG`) ;
-- montant le plus élevé et le moins élevé ;
-- total et nombre de livraisons effectuées pour un mois précis (`MONTH`, `YEAR`).
+- J'ai calculé le montant total de toutes les livraisons (`SUM(amount)`).
+- J'ai calculé le montant total des livraisons effectuées (`SUM` + `WHERE status = 'delivered'`).
+- J'ai calculé le montant total des livraisons en attente (`SUM` + `WHERE status = 'pending'`).
+- J'ai calculé le nombre total de livraisons (`COUNT(*)`).
+- J'ai calculé le montant moyen des livraisons (`AVG(amount)`).
+- J'ai déterminé le montant le plus élevé (`MAX(amount)`).
+- J'ai déterminé le montant le moins élevé (`MIN(amount)`).
+- J'ai calculé le total et le nombre de livraisons effectuées pour un mois précis (`SUM`, `COUNT`, `WHERE` + `MONTH()` + `YEAR()`).
 
 ---
 
