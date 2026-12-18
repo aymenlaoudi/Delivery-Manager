@@ -50,7 +50,7 @@ SELECT * FROM deliveries;
 
 UPDATE deliveries
 SET courier_id = 6
-WHERE id = 2;
+WHERE id_delivery = 2;
 
 -- Supprimer une livraison existante (order 04)
 

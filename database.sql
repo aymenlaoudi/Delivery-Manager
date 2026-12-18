@@ -23,6 +23,6 @@ CREATE TABLE deliveries (
     status ENUM('pending','delivered') not null DEFAULT 'pending',
     delivery_date date not null,
     courier_id INT not null,
-    FOREIGN KEY (courier_id) REFERENCES couriers(id)
+    FOREIGN KEY (courier_id) REFERENCES couriers(id_courier) ON DELETE CASCADE
 );
 SHOW tables;

@@ -69,6 +69,6 @@ SELECT SUM(amount) FROM deliveries AS total_amount
 WHERE delivery_date BETWEEN '2026-10-01' AND '2026-11-01' AND status = 'delivered';
 
 -- Compter le nombre de livraisons effectuées pendant un mois précis.
-SELECT COUNT(id) FROM deliveries
+SELECT COUNT(id_delivery) FROM deliveries
 WHERE delivery_date BETWEEN '2026-10-01' AND '2026-11-01' AND status = 'delivered';
 
