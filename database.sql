@@ -8,7 +8,7 @@ USE delivery_service;
 -- Création les tableaux
 
 CREATE TABLE couriers (
-    id INT PRIMARY KEY AUTO_INCREMENT,
+    id_courier INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) not null,
     phone VARCHAR(100) not null unique,
     vehicle_type ENUM('motorcycle', 'car') not null,
@@ -16,7 +16,7 @@ CREATE TABLE couriers (
 );
 
 CREATE TABLE deliveries (
-    id INT PRIMARY KEY AUTO_INCREMENT,
+    id_delivery INT PRIMARY KEY AUTO_INCREMENT,
     order_reference VARCHAR(100) not null unique,
     description VARCHAR(100) not null,
     amount DECIMAL(10,2) not null check (amount > 0),
