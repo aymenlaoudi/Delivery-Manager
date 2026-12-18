@@ -1,5 +1,6 @@
 -- Insertion et manipulation des données
 
+-- Insérer au moins 6 livreurs dans la table couriers.
 INSERT INTO couriers (name, phone , vehicle_type,description) 
 values ('Zakaria Zitouni','0654133152','motorcycle','Bonne connaissance de la ville'),
 ('Salah-eddine Mesbahi','0612345678','car','Livreur expérimenté'),
@@ -10,6 +11,7 @@ values ('Zakaria Zitouni','0654133152','motorcycle','Bonne connaissance de la vi
 
 SELECT * FROM couriers;
 
+-- Insérer au moins 30 livraisons dans la table deliveries.
 INSERT INTO deliveries (order_reference, description, amount, status, delivery_date, courier_id)
 values ('Smartphone Samsung Galaxy A15', '128GB, 6GB RAM, écran AMOLED', 1800.00, 'delivered', '2026-08-21', 1),
 ('Nike Air Max Sneakers', 'Chaussures sport, couleur noire', 950.00, 'pending', '2026-09-02', 2),

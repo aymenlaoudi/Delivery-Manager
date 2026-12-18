@@ -2,7 +2,6 @@ DROP DATABASE delivery_service;
 
 -- Création de la base de données
 
-
 CREATE DATABASE delivery_service;
 USE delivery_service;
 
