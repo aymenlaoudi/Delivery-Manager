@@ -1,13 +1,13 @@
+DROP DATABASE delivery_service;
+
 -- Création de la base de données
 
-SHOW databases;
-CREATE DATABASE 
+
+CREATE DATABASE delivery_service;
 USE delivery_service;
 
 -- Création les tableaux
 
-DROP TABLE IF EXISTS deliveries;
-DROP TABLE IF EXISTS couriers;
 CREATE TABLE couriers (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) not null,
@@ -15,7 +15,7 @@ CREATE TABLE couriers (
     vehicle_type ENUM('motorcycle', 'car') not null,
     description TEXT
 );
-SHOW tables;
+
 CREATE TABLE deliveries (
     id INT PRIMARY KEY AUTO_INCREMENT,
     order_reference VARCHAR(100) not null unique,
