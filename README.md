@@ -52,6 +52,7 @@ delivery-service/
 
 ## 5. Schéma ERD
 
+<img width="2976" height="726" alt="image" src="https://github.com/user-attachments/assets/ce4217db-1bab-4d5a-8de5-ae21efc12f01" />
 
 
 ### Pourquoi ces choix ?
